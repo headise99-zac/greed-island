@@ -81,7 +81,7 @@ if(n===99){let today=new Date().toLocaleDateString('en-CA');if(ex.pandaDay===tod
 function start(i){if(ex.battle)return msg('請先完成目前戰鬥。');if(state.hp<=0)return msg('生命值不足，請先恢復。');const f=foes[i];ex.battle={enemy:i,hp:f[1],turn:0,history:['遭遇 '+f[0]+'！']};save();paint()}
 function act(i){const b=ex.battle;if(!b)return;const m=moves[i];if(state.energy<m[1])return msg('念力不足，請先休息。');state.energy-=m[1];b.turn++;
 const hit=Math.random()<(ex.insight?.98:.87);const damage=hit?Math.max(1,m[2]+Math.floor(Math.random()*9)-3+(ex.insight?8:0)):0;b.hp=Math.max(0,b.hp-damage);b.history.unshift(m[0]+'：造成 '+damage+' 傷害。');
-if(b.hp<=0){const reward=foes[b.enemy][3];state.money+=reward;state.training=(Number(state.training)||0)+1;b.history.unshift('勝利！獲得 '+reward+' 戒尼與修練經驗。');ex.lastBattle=b.history.slice(0,5).join('\n');ex.battle=null;ex.insight=false;ex.guard=false;save();paint();return}
+if(b.hp<=0){const reward=foes[b.enemy][3];state.money+=reward;state.giExtras.battleWins=(state.giExtras.battleWins||0)+1;b.history.unshift('勝利！獲得 '+reward+' 戒尼與修練經驗。');ex.lastBattle=b.history.slice(0,5).join('\n');ex.battle=null;ex.insight=false;ex.guard=false;save();paint();return}
 let incoming=Math.max(0,foes[b.enemy][2]+Math.floor(Math.random()*11)-m[3]);if(i===1&&Math.random()<.45)incoming=0;if(ex.guard){incoming=0;ex.guard=false;b.history.unshift('聖騎士項鍊抵擋了攻擊。')}state.hp=Math.max(0,state.hp-incoming);b.history.unshift('敵人反擊：受到 '+incoming+' 傷害。');ex.insight=false;
 if(state.hp===0){b.history.unshift('戰敗！請恢復生命值後再挑戰。');ex.lastBattle=b.history.slice(0,5).join('\n');ex.battle=null}save();paint()}
 function paint(){if(!$('powerList'))return;
@@ -91,7 +91,7 @@ $('combatStatus').textContent='❤️ 生命 '+state.hp+'/100　⚡ 念力 '+sta
 $('combatEnemies').innerHTML=foes.map((f,i)=>`<button data-foe="${i}" ${ex.battle?'disabled':''}>挑戰 ${f[0]}（HP ${f[1]}）</button>`).join('');$('combatEnemies').querySelectorAll('button').forEach(b=>b.onclick=()=>start(+b.dataset.foe));
 $('combatMoves').innerHTML=moves.map((m,i)=>`<div class="gi-box"><b>${m[0]}</b><p>${m[4]}｜消耗 ${m[1]} 念力</p><button data-move="${i}" ${!ex.battle||state.energy<m[1]?'disabled':''}>使用 ${m[0]}</button></div>`).join('');$('combatMoves').querySelectorAll('button').forEach(b=>b.onclick=()=>act(+b.dataset.move));$('combatLog').textContent=(ex.message||'')+'\n'+(ex.battle?ex.battle.history.slice(0,8).join('\n'):(ex.lastBattle||''));
 }
-const oldSave=save;save=function(){oldSave();paint()};
+// Keep original const save binding unchanged; update panels explicitly after each action.
 paint();document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',paint));
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
